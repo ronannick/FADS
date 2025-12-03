@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>義消簽到管理系統</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.5;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        header {
+            background-color: #c00;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tab-container {
+            display: flex;
+            background-color: #e0e0e0;
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-right: 1px solid #ccc;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .tab:last-child {
+            border-right: none;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: #c00;
+            border-bottom: 3px solid #c00;
+        }
+        
+        .content {
+            padding: 20px;
+            min-height: calc(100vh - 130px);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        h2 {
+            color: #c00;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+            font-size: 1.3rem;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background-color: #c00;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background-color: #a00;
+        }
+        
+        .btn-secondary {
+            background-color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+        
+        .task-list, .record-list {
+            margin-top: 20px;
+        }
+        
+        .task-card, .record-card {
+            background-color: #f9f9f9;
+            border-left: 4px solid #c00;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .task-header, .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .task-title, .record-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #c00;
+        }
+        
+        .task-status, .record-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-open {
+            background-color: #e7f7e7;
+            color: #2a7a2a;
+        }
+        
+        .status-closed {
+            background-color: #f5f5f5;
+            color: #777;
+        }
+        
+        .status-ongoing {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .task-details, .record-details {
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 6px;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            min-width: 100px;
+        }
+        
+        .signup-section, .checkin-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .signup-list, .checkin-list {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .signup-item, .checkin-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .signup-item:last-child, .checkin-item:last-child {
+            border-bottom: none;
+        }
+        
+        .admin-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #c00;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .admin-info {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #0077cc;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            background-color: #c00;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .modal-body {
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .error-message {
+            color: #c00;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .login-error {
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #777;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            header {
+                padding: 12px 15px;
+            }
+            
+            .logo h1 {
+                font-size: 1.1rem;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 登入頁面 -->
+        <div id="login-page" class="page active">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-fire-extinguisher"></i>
+                    <h1>自強義消簽到系統</h1>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="login-form">
+                    <h2>管理員登入</h2>
+                    <div class="form-group">
+                        <label for="username">帳號</label>
+                        <input type="text" id="username" placeholder="請輸入管理員帳號">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">密碼</label>
+                        <input type="password" id="password" placeholder="請輸入管理員密碼">
+                    </div>
+                    
+                    <button id="login-btn" class="btn">登入系統</button>
+                    
+                    <div id="login-error" class="error-message login-error">
+                        帳號或密碼錯誤，請重新輸入
+                    </div>
+                    
+                    <div class="admin-info">
+                        <p><strong>預設管理員帳號：</strong>自強義消01</p>
+                        <p><strong>預設管理員密碼：</strong>001</p>
+                        <p class="note">請使用此帳號密碼登入管理系統</p>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p>© 2023 自強義消隊 | 簽到管理系統 v1.0</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主系統頁面（登入後顯示） -->
+        <div id="main-page" class="page">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-fire-extinguisher"></i>
+                    <h1>自強義消簽到系統</h1>
+                </div>
+                <div class="user-info">
+                    <span id="current-user">管理員</span>
+                    <button id="logout-btn" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <div class="tab-container">
+                <div class="tab active" data-page="duty">公差簽到</div>
+                <div class="tab" data-page="fire">火警記錄</div>
+                <div class="tab" data-page="training">組訓簽到</div>
+                <div class="tab" data-page="admin">管理功能</div>
+            </div>
+            
+            <div class="content">
+                <!-- 公差簽到頁面 -->
+                <div id="duty-page" class="page active">
+                    <h2>公差任務列表</h2>
+                    <button id="add-duty-btn" class="btn btn-small">新增公差任務</button>
+                    
+                    <div id="duty-list" class="task-list">
+                        <!-- 公差任務將動態生成 -->
+                    </div>
+                </div>
+                
+                <!-- 火警記錄頁面 -->
+                <div id="fire-page" class="page">
+                    <h2>火警記錄</h2>
+                    <button id="add-fire-btn" class="btn btn-small">新增火警記錄</button>
+                    
+                    <div id="fire-list" class="record-list">
+                        <!-- 火警記錄將動態生成 -->
+                    </div>
+                </div>
+                
+                <!-- 組訓簽到頁面 -->
+                <div id="training-page" class="page">
+                    <h2>組訓簽到</h2>
+                    <button id="add-training-btn" class="btn btn-small">新增組訓活動</button>
+                    
+                    <div id="training-list" class="task-list">
+                        <!-- 組訓活動將動態生成 -->
+                    </div>
+                </div>
+                
+                <!-- 管理功能頁面 -->
+                <div id="admin-page" class="page">
+                    <h2>系統統計與管理</h2>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-label">今日公差</div>
+                            <div id="today-duty-count" class="stat-value">0</div>
+                            <div class="stat-label">個任務</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-label">本月火警</div>
+                            <div id="month-fire-count" class="stat-value">0</div>
+                            <div class="stat-label">次出勤</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-label">組訓出席率</div>
+                            <div id="training-rate" class="stat-value">0%</div>
+                            <div class="stat-label">平均出席</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-label">待處理</div>
+                            <div id="pending-tasks" class="stat-value">0</div>
+                            <div class="stat-label">個項目</div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-info">
+                        <h3>管理員資訊</h3>
+                        <p><strong>帳號：</strong>自強義消01</p>
+                        <p><strong>密碼：</strong>001</p>
+                        <p><strong>權限：</strong>完整系統管理權限</p>
+                        <p><strong>功能：</strong>可編輯所有任務、查看報名者、統計數據</p>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h3>數據管理</h3>
+                        <button id="export-data-btn" class="btn btn-secondary" style="margin-top: 10px;">匯出數據</button>
+                        <button id="clear-data-btn" class="btn btn-secondary" style="margin-top: 10px;">清除測試數據</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>© 2023 自強義消隊 | 簽到管理系統 v1.0 | 管理員模式</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增/編輯公差任務模態框 -->
+    <div id="duty-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">新增公差任務</div>
+            <div class="modal-body">
+                <form id="duty-form">
+                    <div class="form-group">
+                        <label for="duty-title">公差項目</label>
+                        <input type="text" id="duty-title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duty-location">地點</label>
+                        <input type="text" id="duty-location" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duty-uniform">穿著要求</label>
+                        <input type="text" id="duty-uniform" placeholder="例：義消制服" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="duty-quota">名額需求</label>
+                            <input type="number" id="duty-quota" min="1" value="5" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="duty-category">公差類別</label>
+                            <select id="duty-category" required>
+                                <option value="裝備保養">裝備保養</option>
+                                <option value="環境整理">環境整理</option>
+                                <option value="活動支援">活動支援</option>
+                                <option value="教育訓練">教育訓練</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duty-description">任務說明</label>
+                        <textarea id="duty-description"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="duty-id">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-duty-btn" class="btn btn-secondary">取消</button>
+                <button id="save-duty-btn" class="btn">儲存任務</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增/編輯火警記錄模態框 -->
+    <div id="fire-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">新增火警記錄</div>
+            <div class="modal-body">
+                <form id="fire-form">
+                    <div class="form-group">
+                        <label for="fire-type">火警類別</label>
+                        <select id="fire-type" required>
+                            <option value="住宅">住宅</option>
+                            <option value="雜草">雜草</option>
+                            <option value="工廠">工廠</option>
+                            <option value="大樓">大樓</option>
+                            <option value="大量傷患">大量傷患</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fire-location">地點</label>
+                        <input type="text" id="fire-location" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fire-date">日期</label>
+                            <input type="date" id="fire-date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fire-time">時間</label>
+                            <input type="time" id="fire-time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fire-note">任務提示/備註</label>
+                        <textarea id="fire-note" placeholder="記錄現場狀況、注意事項等"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="fire-id">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-fire-btn" class="btn btn-secondary">取消</button>
+                <button id="save-fire-btn" class="btn">儲存記錄</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增/編輯組訓活動模態框 -->
+    <div id="training-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">新增組訓活動</div>
+            <div class="modal-body">
+                <form id="training-form">
+                    <div class="form-group">
+                        <label for="training-title">訓練主題</label>
+                        <input type="text" id="training-title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="training-location">地點</label>
+                        <input type="text" id="training-location" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="training-date">日期</label>
+                            <input type="date" id="training-date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="training-time">時間</label>
+                            <input type="time" id="training-time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="training-description">訓練內容</label>
+                        <textarea id="training-description"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="training-id">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-training-btn" class="btn btn-secondary">取消</button>
+                <button id="save-training-btn" class="btn">儲存活動</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 查看報名者/簽到者模態框 -->
+    <div id="participants-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="participants-title">報名者列表</div>
+            <div class="modal-body">
+                <div id="participants-list">
+                    <!-- 報名者/簽到者列表將動態生成 -->
+                </div>
+                
+                <div id="add-participant-section" style="margin-top: 20px;">
+                    <h4>新增報名/簽到</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" id="participant-name" placeholder="姓名">
+                        </div>
+                        <div class="form-group">
+                            <button id="add-participant-btn" class="btn btn-small">新增</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="close-participants-btn" class="btn">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 系統狀態與數據
+        let isLoggedIn = false;
+        let currentUser = "";
+        
+        // 數據結構
+        let dutyTasks = [];
+        let fireRecords = [];
+        let trainingActivities = [];
+        
+        // DOM 元素
+        const loginPage = document.getElementById('login-page');
+        const mainPage = document.getElementById('main-page');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginError = document.getElementById('login-error');
+        
+        // 頁面元素
+        const tabs = document.querySelectorAll('.tab');
+        const pages = document.querySelectorAll('.content .page');
+        
+        // 模態框元素
+        const dutyModal = document.getElementById('duty-modal');
+        const fireModal = document.getElementById('fire-modal');
+        const trainingModal = document.getElementById('training-modal');
+        const participantsModal = document.getElementById('participants-modal');
+        
+        // 初始化數據
+        function initData() {
+            // 嘗試從本地存儲加載數據
+            const savedDutyTasks = localStorage.getItem('dutyTasks');
+            const savedFireRecords = localStorage.getItem('fireRecords');
+            const savedTrainingActivities = localStorage.getItem('trainingActivities');
+            
+            if (savedDutyTasks) {
+                dutyTasks = JSON.parse(savedDutyTasks);
+            } else {
+                // 創建示例數據
+                dutyTasks = [
+                    {
+                        id: 1,
+                        title: "消防裝備保養",
+                        location: "消防分隊車庫",
+                        uniform: "義消制服",
+                        quota: 5,
+                        category: "裝備保養",
+                        description: "每月例行裝備檢查與保養",
+                        date: new Date().toISOString().split('T')[0],
+                        status: "open",
+                        signups: ["張三", "李四", "王五"],
+                        checkins: ["張三", "李四"]
+                    },
+                    {
+                        id: 2,
+                        title: "社區防災宣導",
+                        location: "社區活動中心",
+                        uniform: "義消背心",
+                        quota: 8,
+                        category: "活動支援",
+                        description: "向社區居民宣導防火知識",
+                        date: new Date().toISOString().split('T')[0],
+                        status: "open",
+                        signups: ["趙六", "錢七", "孫八", "周九"],
+                        checkins: []
+                    }
+                ];
+            }
+            
+            if (savedFireRecords) {
+                fireRecords = JSON.parse(savedFireRecords);
+            } else {
+                // 創建示例數據
+                fireRecords = [
+                    {
+                        id: 1,
+                        type: "住宅",
+                        location: "中山路123號",
+                        date: new Date().toISOString().split('T')[0],
+                        time: "14:30",
+                        note: "廚房火災，無人受傷",
+                        checkins: ["張三", "李四", "王五", "趙六"]
+                    },
+                    {
+                        id: 2,
+                        type: "雜草",
+                        location: "郊區空地",
+                        date: new Date(new Date().setDate(new Date().getDate() - 2)).toISOString().split('T')[0],
+                        time: "10:15",
+                        note: "雜草火警，面積約100平方公尺",
+                        checkins: ["錢七", "孫八", "周九"]
+                    }
+                ];
+            }
+            
+            if (savedTrainingActivities) {
+                trainingActivities = JSON.parse(savedTrainingActivities);
+            } else {
+                // 創建示例數據
+                trainingActivities = [
+                    {
+                        id: 1,
+                        title: "CPR急救訓練",
+                        location: "訓練中心",
+                        date: new Date().toISOString().split('T')[0],
+                        time: "09:00",
+                        description: "心肺復甦術及AED使用訓練",
+                        checkins: ["張三", "李四", "王五", "趙六", "錢七"]
+                    },
+                    {
+                        id: 2,
+                        title: "消防水帶操作",
+                        location: "訓練場",
+                        date: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString().split('T')[0],
+                        time: "14:00",
+                        description: "水帶鋪設與收卷訓練",
+                        checkins: []
+                    }
+                ];
+            }
+            
+            updateStatistics();
+        }
+        
+        // 保存數據到本地存儲
+        function saveData() {
+            localStorage.setItem('dutyTasks', JSON.stringify(dutyTasks));
+            localStorage.setItem('fireRecords', JSON.stringify(fireRecords));
+            localStorage.setItem('trainingActivities', JSON.stringify(trainingActivities));
+        }
+        
+        // 登入功能
+        loginBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (username === "自強義消01" && password === "001") {
+                isLoggedIn = true;
+                currentUser = username;
+                
+                // 隱藏登入頁面，顯示主系統
+                loginPage.classList.remove('active');
+                mainPage.classList.add('active');
+                
+                // 初始化數據
+                initData();
+                
+                // 顯示初始頁面內容
+                loadDutyPage();
+            } else {
+                loginError.style.display = 'block';
+            }
+        });
+        
+        // 登出功能
+        logoutBtn.addEventListener('click', function() {
+            isLoggedIn = false;
+            currentUser = "";
+            
+            // 清空輸入欄位
+            usernameInput.value = "";
+            passwordInput.value = "";
+            
+            // 隱藏錯誤訊息
+            loginError.style.display = 'none';
+            
+            // 隱藏主系統，顯示登入頁面
+            mainPage.classList.remove('active');
+            loginPage.classList.add('active');
+        });
+        
+        // 頁面切換功能
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 更新活躍的標籤
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 隱藏所有頁面
+                pages.forEach(page => page.classList.remove('active'));
+                
+                // 顯示對應頁面
+                const pageId = this.getAttribute('data-page') + '-page';
+                document.getElementById(pageId).classList.add('active');
+                
+                // 載入對應頁面內容
+                switch(this.getAttribute('data-page')) {
+                    case 'duty':
+                        loadDutyPage();
+                        break;
+                    case 'fire':
+                        loadFirePage();
+                        break;
+                    case 'training':
+                        loadTrainingPage();
+                        break;
+                    case 'admin':
+                        loadAdminPage();
+                        break;
+                }
+            });
+        });
+        
+        // 載入公差頁面
+        function loadDutyPage() {
+            const dutyList = document.getElementById('duty-list');
+            dutyList.innerHTML = '';
+            
+            // 排序：開放的任務在前，已關閉的在後
+            const sortedTasks = [...dutyTasks].sort((a, b) => {
+                if (a.status === 'open' && b.status !== 'open') return -1;
+                if (a.status !== 'open' && b.status === 'open') return 1;
+                return b.id - a.id;
+            });
+            
+            sortedTasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                
+                const statusClass = task.status === 'open' ? 'status-open' : 
+                                  task.status === 'closed' ? 'status-closed' : 'status-ongoing';
+                const statusText = task.status === 'open' ? '開放報名' : 
+                                 task.status === 'closed' ? '已結束' : '進行中';
+                
+                const signupCount = task.signups ? task.signups.length : 0;
+                const checkinCount = task.checkins ? task.checkins.length : 0;
+                
+                taskCard.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="task-details">
+                        <div class="detail-row">
+                            <div class="detail-label">類別：</div>
+                            <div>${task.category}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">地點：</div>
+                            <div>${task.location}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">穿著：</div>
+                            <div>${task.uniform}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">名額：</div>
+                            <div>${signupCount}/${task.quota}</div>
+                        </div>
+                        ${task.description ? `<div class="detail-row">
+                            <div class="detail-label">說明：</div>
+                            <div>${task.description}</div>
+                        </div>` : ''}
+                    </div>
+                    <div class="signup-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>報名者：${signupCount}人 / 簽到：${checkinCount}人</strong>
+                            <button class="btn btn-small view-participants-btn" data-id="${task.id}" data-type="duty">查看</button>
+                        </div>
+                    </div>
+                    <div class="admin-controls">
+                        <button class="btn btn-small edit-duty-btn" data-id="${task.id}">編輯</button>
+                        ${task.status === 'open' ? 
+                          `<button class="btn btn-small close-duty-btn" data-id="${task.id}">結束報名</button>` :
+                          `<button class="btn btn-small open-duty-btn" data-id="${task.id}">重新開放</button>`
+                        }
+                        <button class="btn btn-small delete-duty-btn" data-id="${task.id}">刪除</button>
+                    </div>
+                `;
+                
+                dutyList.appendChild(taskCard);
+            });
+            
+            // 綁定事件
+            attachDutyEvents();
+        }
+        
+        // 載入火警頁面
+        function loadFirePage() {
+            const fireList = document.getElementById('fire-list');
+            fireList.innerHTML = '';
+            
+            // 按日期排序（最新的在前）
+            const sortedRecords = [...fireRecords].sort((a, b) => {
+                const dateA = new Date(a.date + ' ' + a.time);
+                const dateB = new Date(b.date + ' ' + b.time);
+                return dateB - dateA;
+            });
+            
+            sortedRecords.forEach(record => {
+                const recordCard = document.createElement('div');
+                recordCard.className = 'record-card';
+                
+                const checkinCount = record.checkins ? record.checkins.length : 0;
+                
+                recordCard.innerHTML = `
+                    <div class="record-header">
+                        <div class="record-title">${record.type}火警</div>
+                        <div class="record-status status-ongoing">已結案</div>
+                    </div>
+                    <div class="record-details">
+                        <div class="detail-row">
+                            <div class="detail-label">地點：</div>
+                            <div>${record.location}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">時間：</div>
+                            <div>${record.date} ${record.time}</div>
+                        </div>
+                        ${record.note ? `<div class="detail-row">
+                            <div class="detail-label">備註：</div>
+                            <div>${record.note}</div>
+                        </div>` : ''}
+                    </div>
+                    <div class="checkin-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>簽到人員：${checkinCount}人</strong>
+                            <button class="btn btn-small view-participants-btn" data-id="${record.id}" data-type="fire">查看</button>
+                        </div>
+                    </div>
+                    <div class="admin-controls">
+                        <button class="btn btn-small edit-fire-btn" data-id="${record.id}">編輯</button>
+                        <button class="btn btn-small delete-fire-btn" data-id="${record.id}">刪除</button>
+                    </div>
+                `;
+                
+                fireList.appendChild(recordCard);
+            });
+            
+            // 綁定事件
+            attachFireEvents();
+        }
+        
+        // 載入組訓頁面
+        function loadTrainingPage() {
+            const trainingList = document.getElementById('training-list');
+            trainingList.innerHTML = '';
+            
+            // 按日期排序（未來的在前，過去的在後）
+            const sortedActivities = [...trainingActivities].sort((a, b) => {
+                const dateA = new Date(a.date + ' ' + a.time);
+                const dateB = new Date(b.date + ' ' + b.time);
+                const now = new Date();
+                
+                // 如果A在未來，B在過去，A在前
+                if (dateA > now && dateB <= now) return -1;
+                // 如果A在過去，B在未來，B在前
+                if (dateA <= now && dateB > now) return 1;
+                // 否則按時間排序（未來的按時間正序，過去的按時間倒序）
+                if (dateA > now && dateB > now) return dateA - dateB;
+                return dateB - dateA;
+            });
+            
+            sortedActivities.forEach(activity => {
+                const activityCard = document.createElement('div');
+                activityCard.className = 'task-card';
+                
+                const activityDate = new Date(activity.date + ' ' + activity.time);
+                const now = new Date();
+                const isFuture = activityDate > now;
+                
+                const statusClass = isFuture ? 'status-open' : 'status-closed';
+                const statusText = isFuture ? '尚未開始' : '已結束';
+                
+                const checkinCount = activity.checkins ? activity.checkins.length : 0;
+                
+                activityCard.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title">${activity.title}</div>
+                        <div class="task-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="task-details">
+                        <div class="detail-row">
+                            <div class="detail-label">地點：</div>
+                            <div>${activity.location}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">時間：</div>
+                            <div>${activity.date} ${activity.time}</div>
+                        </div>
+                        ${activity.description ? `<div class="detail-row">
+                            <div class="detail-label">內容：</div>
+                            <div>${activity.description}</div>
+                        </div>` : ''}
+                    </div>
+                    <div class="checkin-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>簽到人員：${checkinCount}人</strong>
+                            <button class="btn btn-small view-participants-btn" data-id="${activity.id}" data-type="training">查看</button>
+                        </div>
+                    </div>
+                    <div class="admin-controls">
+                        <button class="btn btn-small edit-training-btn" data-id="${activity.id}">編輯</button>
+                        <button class="btn btn-small delete-training-btn" data-id="${activity.id}">刪除</button>
+                    </div>
+                `;
+                
+                trainingList.appendChild(activityCard);
+            });
+            
+            // 綁定事件
+            attachTrainingEvents();
+        }
+        
+        // 載入管理頁面
+        function loadAdminPage() {
+            updateStatistics();
+        }
+        
+        // 更新統計數據
+        function updateStatistics() {
+            // 今日公差任務數
+            const today = new Date().toISOString().split('T')[0];
+            const todayDutyCount = dutyTasks.filter(task => task.date === today).length;
+            document.getElementById('today-duty-count').textContent = todayDutyCount;
+            
+            // 本月火警次數
+            const currentMonth = new Date().getMonth() + 1;
+            const currentYear = new Date().getFullYear();
+            const monthFireCount = fireRecords.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate.getMonth() + 1 === currentMonth && recordDate.getFullYear() === currentYear;
+            }).length;
+            document.getElementById('month-fire-count').textContent = monthFireCount;
+            
+            // 組訓出席率
+            const completedTrainings = trainingActivities.filter(activity => {
+                const activityDate = new Date(activity.date + ' ' + activity.time);
+                return activityDate < new Date();
+            });
+            
+            let totalCheckins = 0;
+            let maxPossibleCheckins = 0;
+            
+            completedTrainings.forEach(activity => {
+                const checkinCount = activity.checkins ? activity.checkins.length : 0;
+                totalCheckins += checkinCount;
+                // 假設每次訓練最多可有10人參加
+                maxPossibleCheckins += 10;
+            });
+            
+            const trainingRate = maxPossibleCheckins > 0 ? Math.round((totalCheckins / maxPossibleCheckins) * 100) : 0;
+            document.getElementById('training-rate').textContent = trainingRate + '%';
+            
+            // 待處理項目（開放報名的公差任務）
+            const pendingTasks = dutyTasks.filter(task => task.status === 'open').length;
+            document.getElementById('pending-tasks').textContent = pendingTasks;
+        }
+        
+        // 綁定公差頁面事件
+        function attachDutyEvents() {
+            // 新增公差任務按鈕
+            document.getElementById('add-duty-btn').addEventListener('click', function() {
+                openDutyModal();
+            });
+            
+            // 編輯公差任務按鈕
+            document.querySelectorAll('.edit-duty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dutyId = parseInt(this.getAttribute('data-id'));
+                    openDutyModal(dutyId);
+                });
+            });
+            
+            // 結束/開放公差任務按鈕
+            document.querySelectorAll('.close-duty-btn, .open-duty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dutyId = parseInt(this.getAttribute('data-id'));
+                    const task = dutyTasks.find(t => t.id === dutyId);
+                    
+                    if (task) {
+                        task.status = task.status === 'open' ? 'closed' : 'open';
+                        saveData();
+                        loadDutyPage();
+                    }
+                });
+            });
+            
+            // 刪除公差任務按鈕
+            document.querySelectorAll('.delete-duty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dutyId = parseInt(this.getAttribute('data-id'));
+                    if (confirm('確定要刪除這個公差任務嗎？')) {
+                        dutyTasks = dutyTasks.filter(t => t.id !== dutyId);
+                        saveData();
+                        loadDutyPage();
+                    }
+                });
+            });
+            
+            // 查看報名者按鈕
+            document.querySelectorAll('.view-participants-btn[data-type="duty"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dutyId = parseInt(this.getAttribute('data-id'));
+                    openParticipantsModal('duty', dutyId);
+                });
+            });
+        }
+        
+        // 綁定火警頁面事件
+        function attachFireEvents() {
+            // 新增火警記錄按鈕
+            document.getElementById('add-fire-btn').addEventListener('click', function() {
+                openFireModal();
+            });
+            
+            // 編輯火警記錄按鈕
+            document.querySelectorAll('.edit-fire-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const fireId = parseInt(this.getAttribute('data-id'));
+                    openFireModal(fireId);
+                });
+            });
+            
+            // 刪除火警記錄按鈕
+            document.querySelectorAll('.delete-fire-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const fireId = parseInt(this.getAttribute('data-id'));
+                    if (confirm('確定要刪除這個火警記錄嗎？')) {
+                        fireRecords = fireRecords.filter(r => r.id !== fireId);
+                        saveData();
+                        loadFirePage();
+                    }
+                });
+            });
+            
+            // 查看簽到者按鈕
+            document.querySelectorAll('.view-participants-btn[data-type="fire"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const fireId = parseInt(this.getAttribute('data-id'));
+                    openParticipantsModal('fire', fireId);
+                });
+            });
+        }
+        
+        // 綁定組訓頁面事件
+        function attachTrainingEvents() {
+            // 新增組訓活動按鈕
+            document.getElementById('add-training-btn').addEventListener('click', function() {
+                openTrainingModal();
+            });
+            
+            // 編輯組訓活動按鈕
+            document.querySelectorAll('.edit-training-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const trainingId = parseInt(this.getAttribute('data-id'));
+                    openTrainingModal(trainingId);
+                });
+            });
+            
+            // 刪除組訓活動按鈕
+            document.querySelectorAll('.delete-training-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const trainingId = parseInt(this.getAttribute('data-id'));
+                    if (confirm('確定要刪除這個組訓活動嗎？')) {
+                        trainingActivities = trainingActivities.filter(a => a.id !== trainingId);
+                        saveData();
+                        loadTrainingPage();
+                    }
+                });
+            });
+            
+            // 查看簽到者按鈕
+            document.querySelectorAll('.view-participants-btn[data-type="training"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const trainingId = parseInt(this.getAttribute('data-id'));
+                    openParticipantsModal('training', trainingId);
+                });
+            });
+        }
+        
+        // 打開公差任務模態框
+        function openDutyModal(dutyId = null) {
+            const modal = document.getElementById('duty-modal');
+            const form = document.getElementById('duty-form');
+            
+            if (dutyId) {
+                // 編輯模式
+                document.querySelector('.modal-header').textContent = '編輯公差任務';
+                const task = dutyTasks.find(t => t.id === dutyId);
+                
+                if (task) {
+                    document.getElementById('duty-title').value = task.title;
+                    document.getElementById('duty-location').value = task.location;
+                    document.getElementById('duty-uniform').value = task.uniform;
+                    document.getElementById('duty-quota').value = task.quota;
+                    document.getElementById('duty-category').value = task.category;
+                    document.getElementById('duty-description').value = task.description || '';
+                    document.getElementById('duty-id').value = task.id;
+                }
+            } else {
+                // 新增模式
+                document.querySelector('.modal-header').textContent = '新增公差任務';
+                form.reset();
+                document.getElementById('duty-id').value = '';
+                document.getElementById('duty-date').value = new Date().toISOString().split('T')[0];
+            }
+            
+            modal.style.display = 'flex';
+            
+            // 儲存按鈕事件
+            document.getElementById('save-duty-btn').onclick = function() {
+                saveDutyTask();
+            };
+        }
+        
+        // 儲存公差任務
+        function saveDutyTask() {
+            const dutyId = document.getElementById('duty-id').value;
+            const title = document.getElementById('duty-title').value.trim();
+            const location = document.getElementById('duty-location').value.trim();
+            const uniform = document.getElementById('duty-uniform').value.trim();
+            const quota = parseInt(document.getElementById('duty-quota').value);
+            const category = document.getElementById('duty-category').value;
+            const description = document.getElementById('duty-description').value.trim();
+            
+            if (!title || !location || !uniform || !quota || !category) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            if (dutyId) {
+                // 更新現有任務
+                const taskIndex = dutyTasks.findIndex(t => t.id === parseInt(dutyId));
+                if (taskIndex !== -1) {
+                    dutyTasks[taskIndex].title = title;
+                    dutyTasks[taskIndex].location = location;
+                    dutyTasks[taskIndex].uniform = uniform;
+                    dutyTasks[taskIndex].quota = quota;
+                    dutyTasks[taskIndex].category = category;
+                    dutyTasks[taskIndex].description = description;
+                }
+            } else {
+                // 新增任務
+                const newId = dutyTasks.length > 0 ? Math.max(...dutyTasks.map(t => t.id)) + 1 : 1;
+                dutyTasks.push({
+                    id: newId,
+                    title,
+                    location,
+                    uniform,
+                    quota,
+                    category,
+                    description,
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'open',
+                    signups: [],
+                    checkins: []
+                });
+            }
+            
+            saveData();
+            dutyModal.style.display = 'none';
+            loadDutyPage();
+        }
+        
+        // 打開火警記錄模態框
+        function openFireModal(fireId = null) {
+            const modal = document.getElementById('fire-modal');
+            const form = document.getElementById('fire-form');
+            
+            if (fireId) {
+                // 編輯模式
+                document.querySelector('.modal-header').textContent = '編輯火警記錄';
+                const record = fireRecords.find(r => r.id === fireId);
+                
+                if (record) {
+                    document.getElementById('fire-type').value = record.type;
+                    document.getElementById('fire-location').value = record.location;
+                    document.getElementById('fire-date').value = record.date;
+                    document.getElementById('fire-time').value = record.time;
+                    document.getElementById('fire-note').value = record.note || '';
+                    document.getElementById('fire-id').value = record.id;
+                }
+            } else {
+                // 新增模式
+                document.querySelector('.modal-header').textContent = '新增火警記錄';
+                form.reset();
+                document.getElementById('fire-id').value = '';
+                document.getElementById('fire-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('fire-time').value = new Date().toTimeString().slice(0, 5);
+            }
+            
+            modal.style.display = 'flex';
+            
+            // 儲存按鈕事件
+            document.getElementById('save-fire-btn').onclick = function() {
+                saveFireRecord();
+            };
+        }
+        
+        // 儲存火警記錄
+        function saveFireRecord() {
+            const fireId = document.getElementById('fire-id').value;
+            const type = document.getElementById('fire-type').value;
+            const location = document.getElementById('fire-location').value.trim();
+            const date = document.getElementById('fire-date').value;
+            const time = document.getElementById('fire-time').value;
+            const note = document.getElementById('fire-note').value.trim();
+            
+            if (!type || !location || !date || !time) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            if (fireId) {
+                // 更新現有記錄
+                const recordIndex = fireRecords.findIndex(r => r.id === parseInt(fireId));
+                if (recordIndex !== -1) {
+                    fireRecords[recordIndex].type = type;
+                    fireRecords[recordIndex].location = location;
+                    fireRecords[recordIndex].date = date;
+                    fireRecords[recordIndex].time = time;
+                    fireRecords[recordIndex].note = note;
+                }
+            } else {
+                // 新增記錄
+                const newId = fireRecords.length > 0 ? Math.max(...fireRecords.map(r => r.id)) + 1 : 1;
+                fireRecords.push({
+                    id: newId,
+                    type,
+                    location,
+                    date,
+                    time,
+                    note,
+                    checkins: []
+                });
+            }
+            
+            saveData();
+            fireModal.style.display = 'none';
+            loadFirePage();
+        }
+        
+        // 打開組訓活動模態框
+        function openTrainingModal(trainingId = null) {
+            const modal = document.getElementById('training-modal');
+            const form = document.getElementById('training-form');
+            
+            if (trainingId) {
+                // 編輯模式
+                document.querySelector('.modal-header').textContent = '編輯組訓活動';
+                const activity = trainingActivities.find(a => a.id === trainingId);
+                
+                if (activity) {
+                    document.getElementById('training-title').value = activity.title;
+                    document.getElementById('training-location').value = activity.location;
+                    document.getElementById('training-date').value = activity.date;
+                    document.getElementById('training-time').value = activity.time;
+                    document.getElementById('training-description').value = activity.description || '';
+                    document.getElementById('training-id').value = activity.id;
+                }
+            } else {
+                // 新增模式
+                document.querySelector('.modal-header').textContent = '新增組訓活動';
+                form.reset();
+                document.getElementById('training-id').value = '';
+                document.getElementById('training-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('training-time').value = '09:00';
+            }
+            
+            modal.style.display = 'flex';
+            
+            // 儲存按鈕事件
+            document.getElementById('save-training-btn').onclick = function() {
+                saveTrainingActivity();
+            };
+        }
+        
+        // 儲存組訓活動
+        function saveTrainingActivity() {
+            const trainingId = document.getElementById('training-id').value;
+            const title = document.getElementById('training-title').value.trim();
+            const location = document.getElementById('training-location').value.trim();
+            const date = document.getElementById('training-date').value;
+            const time = document.getElementById('training-time').value;
+            const description = document.getElementById('training-description').value.trim();
+            
+            if (!title || !location || !date || !time) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            if (trainingId) {
+                // 更新現有活動
+                const activityIndex = trainingActivities.findIndex(a => a.id === parseInt(trainingId));
+                if (activityIndex !== -1) {
+                    trainingActivities[activityIndex].title = title;
+                    trainingActivities[activityIndex].location = location;
+                    trainingActivities[activityIndex].date = date;
+                    trainingActivities[activityIndex].time = time;
+                    trainingActivities[activityIndex].description = description;
+                }
+            } else {
+                // 新增活動
+                const newId = trainingActivities.length > 0 ? Math.max(...trainingActivities.map(a => a.id)) + 1 : 1;
+                trainingActivities.push({
+                    id: newId,
+                    title,
+                    location,
+                    date,
+                    time,
+                    description,
+                    checkins: []
+                });
+            }
+            
+            saveData();
+            trainingModal.style.display = 'none';
+            loadTrainingPage();
+        }
+        
+        // 打開參與者模態框
+        function openParticipantsModal(type, id) {
+            const modal = document.getElementById('participants-modal');
+            const title = document.getElementById('participants-title');
+            const list = document.getElementById('participants-list');
+            
+            let data, checkins, signups;
+            let titleText = '';
+            
+            if (type === 'duty') {
+                const task = dutyTasks.find(t => t.id === id);
+                if (task) {
+                    titleText = `公差任務：${task.title}`;
+                    signups = task.signups || [];
+                    checkins = task.checkins || [];
+                    data = task;
+                }
+            } else if (type === 'fire') {
+                const record = fireRecords.find(r => r.id === id);
+                if (record) {
+                    titleText = `火警記錄：${record.type} - ${record.location}`;
+                    checkins = record.checkins || [];
+                    data = record;
+                }
+            } else if (type === 'training') {
+                const activity = trainingActivities.find(a => a.id === id);
+                if (activity) {
+                    titleText = `組訓活動：${activity.title}`;
+                    checkins = activity.checkins || [];
+                    data = activity;
+                }
+            }
+            
+            title.textContent = titleText;
+            
+            // 顯示參與者列表
+            list.innerHTML = '';
+            
+            if (type === 'duty') {
+                // 公差任務顯示報名者和簽到者
+                list.innerHTML += '<h4>報名者</h4>';
+                if (signups.length > 0) {
+                    signups.forEach((person, index) => {
+                        const isCheckedIn = checkins.includes(person);
+                        const item = document.createElement('div');
+                        item.className = 'signup-item';
+                        item.innerHTML = `
+                            <span>${index + 1}. ${person}</span>
+                            <span>
+                                ${isCheckedIn ? 
+                                  '<span style="color: green;">已簽到</span>' : 
+                                  '<span style="color: orange;">未簽到</span>'}
+                                <button class="btn btn-small remove-participant-btn" data-name="${person}" data-type="signup" style="margin-left: 10px;">移除</button>
+                            </span>
+                        `;
+                        list.appendChild(item);
+                    });
+                } else {
+                    list.innerHTML += '<p>尚無報名者</p>';
+                }
+                
+                list.innerHTML += '<h4 style="margin-top: 20px;">簽到者</h4>';
+            } else {
+                list.innerHTML += '<h4>簽到人員</h4>';
+            }
+            
+            if (checkins.length > 0) {
+                checkins.forEach((person, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'checkin-item';
+                    item.innerHTML = `
+                        <span>${index + 1}. ${person}</span>
+                        <button class="btn btn-small remove-participant-btn" data-name="${person}" data-type="checkin">移除</button>
+                    `;
+                    list.appendChild(item);
+                });
+            } else {
+                list.innerHTML += '<p>尚無簽到者</p>';
+            }
+            
+            // 設定新增參與者按鈕事件
+            document.getElementById('add-participant-btn').onclick = function() {
+                const nameInput = document.getElementById('participant-name');
+                const name = nameInput.value.trim();
+                
+                if (!name) {
+                    alert('請輸入姓名');
+                    return;
+                }
+                
+                if (type === 'duty') {
+                    // 公差任務：新增報名者
+                    if (!data.signups.includes(name)) {
+                        data.signups.push(name);
+                    }
+                } else {
+                    // 火警或組訓：新增簽到者
+                    if (!data.checkins.includes(name)) {
+                        data.checkins.push(name);
+                    }
+                }
+                
+                saveData();
+                nameInput.value = '';
+                openParticipantsModal(type, id); // 重新載入
+            };
+            
+            // 綁定移除參與者事件
+            document.querySelectorAll('.remove-participant-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const name = this.getAttribute('data-name');
+                    const participantType = this.getAttribute('data-type');
+                    
+                    if (participantType === 'signup' && data.signups) {
+                        data.signups = data.signups.filter(p => p !== name);
+                    } else if (data.checkins) {
+                        data.checkins = data.checkins.filter(p => p !== name);
+                    }
+                    
+                    saveData();
+                    openParticipantsModal(type, id); // 重新載入
+                });
+            });
+            
+            modal.style.display = 'flex';
+        }
+        
+        // 關閉模態框
+        function closeModal(modal) {
+            modal.style.display = 'none';
+        }
+        
+        // 綁定模態框關閉事件
+        document.getElementById('cancel-duty-btn').addEventListener('click', function() {
+            closeModal(dutyModal);
+        });
+        
+        document.getElementById('cancel-fire-btn').addEventListener('click', function() {
+            closeModal(fireModal);
+        });
+        
+        document.getElementById('cancel-training-btn').addEventListener('click', function() {
+            closeModal(trainingModal);
+        });
+        
+        document.getElementById('close-participants-btn').addEventListener('click', function() {
+            closeModal(participantsModal);
+        });
+        
+        // 點擊模態框外部關閉
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+        
+        // 數據管理功能
+        document.getElementById('export-data-btn').addEventListener('click', function() {
+            const data = {
+                dutyTasks,
+                fireRecords,
+                trainingActivities,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `義消系統數據_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('數據已匯出');
+        });
+        
+        document.getElementById('clear-data-btn').addEventListener('click', function() {
+            if (confirm('確定要清除所有測試數據嗎？此操作無法復原！')) {
+                localStorage.clear();
+                initData();
+                loadDutyPage();
+                alert('測試數據已清除');
+            }
+        });
+        
+        // 初始化日期欄位為今天
+        window.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fire-date').value = today;
+            document.getElementById('training-date').value = today;
+            
+            // 設定火警時間為現在時間
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                               now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('fire-time').value = timeString;
+            
+            // 預設管理員帳號密碼
+            document.getElementById('username').value = "自強義消01";
+            document.getElementById('password').value = "001";
+        });
+    </script>
+</body>
+</html>
